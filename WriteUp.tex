@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Deflection Angle of a Massive Particle in Schwarzschild Spacetime}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent Units: $G=c=1$. The mass of the black hole is $M$, and the test particle has unit-normalised
+four-velocity (proper time $\tau$).
+
+\section{Setup and conserved quantities}
+
+The Schwarzschild metric is
+\begin{equation}
+\dd s^2 = -\left(1-\frac{2M}{r}\right)\dd t^2 + \left(1-\frac{2M}{r}\right)^{-1}\dd r^2
++ r^2\left(\dd\theta^2 + \sin^2\theta\,\dd\psi^2\right).
+\end{equation}
+The metric is independent of $t$ and $\psi$, and is spherically symmetric, so it admits the Killing vectors
+\begin{equation}
+\xi = \partial_t, \qquad \eta = \partial_\psi,
+\end{equation}
+together with the other two rotation generators. For a geodesic with four-velocity $U^\mu$ the quantities $U_\mu\xi^\mu$ and $U_\mu\eta^\mu$
+are conserved.
+
+\section{Motion in a plane}
+
+Conservation of the full angular momentum vector $\vec L = \vec r\times \vec p$ implies that the orbit lies in a fixed plane.
+Explicitly, the $\theta$ geodesic equation is solved by $\theta=\pi/2$ for initial data with $\dot\theta=0$ at $\theta=\pi/2$,
+and any orbit can be rotated into this plane by spherical symmetry. We therefore set $\theta=\pi/2$ without loss of generality.
+
+The two remaining Killing conserved quantities (per unit rest mass) are
+\begin{align}
+E &= -U_\mu\xi^\mu = \left(1-\frac{2M}{r}\right)\frac{\dd t}{\dd\tau}, \label{eq:E}\\
+L &= U_\mu\eta^\mu = r^2\frac{\dd\psi}{\dd\tau}. \label{eq:L}
+\end{align}
+
+\section{Radial equation}
+
+The normalisation $g_{\mu\nu}U^\mu U^\nu=-1$ gives
+\begin{equation}
+-\left(1-\frac{2M}{r}\right)\dot t^{\,2} + \left(1-\frac{2M}{r}\right)^{-1}\dot r^{2} + r^2\dot\psi^2 = -1 .
+\end{equation}
+Substituting \eqref{eq:E} and \eqref{eq:L} and multiplying by $(1-2M/r)$ yields
+\begin{equation}
+\dot r^{2} = E^2 - V_{\rm eff}(r), \qquad
+V_{\rm eff}(r) = \left(1-\frac{2M}{r}\right)\left(1+\frac{L^2}{r^2}\right).
+\end{equation}
+
+\section{Orbit equation}
+
+Using $\dot r = \dfrac{\dd r}{\dd\psi}\dot\psi = \dfrac{L}{r^2}\dfrac{\dd r}{\dd\psi}$, we have
+\begin{equation}
+\left(\frac{\dd r}{\dd\psi}\right)^2 = \frac{r^4}{L^2}\left[E^2 - V_{\rm eff}(r)\right].
+\end{equation}
+Now set $u=1/r$, so that $\dd u/\dd\psi = -r^{-2}\,\dd r/\dd\psi$:
+\begin{equation}
+\left(\frac{\dd u}{\dd\psi}\right)^2 = \frac{1}{L^2}\left[E^2-(1-2Mu)(1+L^2u^2)\right]
+\equiv P(u),
+\end{equation}
+with
+\begin{equation}
+P(u) = 2M\,u^3 - u^2 + \frac{2M}{L^2}\,u + \frac{E^2-1}{L^2}.
+\label{eq:cubic}
+\end{equation}
+
+\subsection{Initial conditions}
+
+The particle comes in from infinity with speed $v_0$ and impact parameter $b$:
+\begin{equation}
+E=\gamma_0, \qquad L=\gamma_0 v_0 b, \qquad \gamma_0=(1-v_0^2)^{-1/2}.
+\end{equation}
+Since $E^2-1=\gamma_0^2v_0^2$, we get $(E^2-1)/L^2 = 1/b^2$, and
+\begin{equation}
+P(u) = 2M u^3 - u^2 + \frac{2M}{\gamma_0^2 v_0^2 b^2}\,u + \frac{1}{b^2}.
+\end{equation}
+
+\section{Roots of the cubic}
+
+For scattering orbits ($E>1$ with a turning point) $P(u)$ has three real roots
+\begin{equation}
+u_1 < 0 < u_2 = u_{\rm turn} < u_3 .
+\end{equation}
+Because the leading coefficient $2M$ is positive, $P>0$ for $u_1<u<u_2$ and $P<0$ for $u_2<u<u_3$. The physical region
+containing $u=0$ (infinity) is therefore $u\in[0,u_2]$. We factorise
+\begin{equation}
+P(u) = 2M\,(u-u_1)(u_2-u)(u_3-u).
+\label{eq:factor}
+\end{equation}
+(Vieta's formulas give $u_1+u_2+u_3 = 1/(2M)$ as a useful check.)
+
+\section{Integration}
+
+The particle starts at $u=0$ with $\psi_i=0$, reaches the turning point $u=u_2$, and returns to $u=0$. The orbit is symmetric about the turning point, so
+\begin{equation}
+\psi_f = 2\int_0^{u_2}\frac{\dd u}{\sqrt{P(u)}}
+= \frac{2}{\sqrt{2M}}\int_0^{u_2}\frac{\dd u}{\sqrt{(u-u_1)(u_2-u)(u_3-u)}} .
+\end{equation}
+
+Substitute
+\begin{equation}
+u = u_1 + (u_2-u_1)\sin^2\chi .
+\end{equation}
+Then
+\begin{align}
+u-u_1 &= (u_2-u_1)\sin^2\chi, \\
+u_2-u &= (u_2-u_1)\cos^2\chi, \\
+u_3-u &= (u_3-u_1)\left(1-k^2\sin^2\chi\right), \qquad k^2 = \frac{u_2-u_1}{u_3-u_1},\\
+\dd u &= 2(u_2-u_1)\sin\chi\cos\chi\,\dd\chi,
+\end{align}
+so that
+\begin{equation}
+\frac{\dd u}{\sqrt{(u-u_1)(u_2-u)(u_3-u)}}
+= \frac{2}{\sqrt{u_3-u_1}}\frac{\dd\chi}{\sqrt{1-k^2\sin^2\chi}} .
+\end{equation}
+
+\paragraph{Limits.} At $u=u_2$, $\chi=\pi/2$. At $u=0$, $\chi=\theta_1$ with
+\begin{equation}
+\theta_1 = \sin^{-1}\Bigg(\sqrt{\frac{-u_1}{u_2-u_1}}\Bigg), \qquad \theta_1 \in (0,\pi/2),
+\end{equation}
+which is well defined because $u_1<0<u_2$.
+
+Hence
+\begin{align}
+\psi_f &= \frac{4}{\sqrt{2M(u_3-u_1)}}\int_{\theta_1}^{\pi/2}\frac{\dd\chi}{\sqrt{1-k^2\sin^2\chi}} \nonumber\\
+&= 2\sqrt{\frac{2}{M(u_3-u_1)}}\,\Big[K(k) - F(\theta_1,k)\Big],
+\end{align}
+where
+\begin{equation}
+F(\phi,k)=\int_0^{\phi}\frac{\dd\chi}{\sqrt{1-k^2\sin^2\chi}}, \qquad K(k)=F\!\left(\tfrac{\pi}{2},k\right).
+\end{equation}
+
+\section{Deflection angle}
+
+In flat space ($M=0$) a straight line sweeps out $\Delta\psi=\pi$ from $r=\infty$ to $r=\infty$. The deflection angle is therefore
+\begin{equation}
+\boxed{\;
+\delta = \psi_f - \pi
+= 2\sqrt{\frac{2}{M(u_3-u_1)}}\,\Big[K(k)-F(\theta_1,k)\Big] - \pi,
+\qquad k^2=\frac{u_2-u_1}{u_3-u_1}\;}
+\end{equation}
+For $M=1$ this reduces to
+$\delta = 2\sqrt{2/(u_3-u_1)}\,[K(k)-F(\theta_1,k)]-\pi$.
+
+\end{document}
