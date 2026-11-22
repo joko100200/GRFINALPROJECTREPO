@@ -70,7 +70,7 @@ aEL = np.zeros_like(a)
 vsmall = 0.1
 vrange = np.linspace(vsmall, 1, NumOfPoints, endpoint=False)
 brange = np.linspace(critImpact(vsmall)+1.0, critImpact(1), NumOfPoints, endpoint=False)
-M = 1
+M = 50
 i = 0
 for v in vrange:
     j = 0
@@ -87,7 +87,7 @@ for v in vrange:
     i += 1
 
 V, B = np.meshgrid(vrange, brange)
-aNorm = (a.T % 2*np.pi)
+aNorm = np.mod(a.T, 2*np.pi)
 
 fig, ax = plt.subplots(figsize=(7, 5))
 mesh = ax.pcolormesh(V, B, aNorm, cmap="viridis", shading="auto")

@@ -1,5 +1,4 @@
 """
-AIMADE
 KerrOrbits.py
 
 Deflection of a massive test particle on an equatorial orbit around a Kerr
@@ -11,7 +10,8 @@ Two levels of generality live in this file
 1. EQUATORIAL orbits (particle moves in the plane perpendicular to the spin axis):
    inputs (M, a, v, b).  Functions: DeflectionAngle, critImpact, equatorial_heatmap.
 2. GENERAL (tilted, non-planar) orbits: inputs (M, a, v, b, psi_b, theta).
-   Functions: ConservedQuantities, Scatter, Deflection3D, critImpact3D, impact_plane_map.
+   Functions: ConservedQuantities, Scatter, Deflection3D, FinalSkyPosition, critImpact3D,
+   impact_plane_map, plot_sky_map (rings of equal b -> final positions on the celestial sphere).
    The equatorial case is the slice theta = pi/2, psi_b = 0 (a>0 prograde) or pi (retrograde).
 
 Conventions (equatorial part)
@@ -45,6 +45,8 @@ import numpy as np
 from numpy.polynomial import Polynomial
 from scipy.integrate import quad, solve_ivp
 import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import matplotlib.cm as cm_mod
 
 
 def EandL(v, b):
@@ -362,6 +364,126 @@ def FinalSkyPosition(M, a, v, b, psi_b, theta, phi_n=0.0):
     return theta_f, phi_f
 
 
+def SkyMapData(M, a, v, theta, b_values, psi_values, phi_n=0.0):
+    """
+    Final sky positions for a grid of impact parameters.
+    Returns (theta_f, phi_f), both shaped (len(b_values), len(psi_values)); nan = captured.
+    """
+    th_f = np.full((len(b_values), len(psi_values)), np.nan)
+    ph_f = np.full_like(th_f, np.nan)
+    for i, b in enumerate(b_values):
+        for j, psi in enumerate(psi_values):
+            th_f[i, j], ph_f[i, j] = FinalSkyPosition(M, a, v, b, psi, theta, phi_n)
+    return th_f, ph_f
+
+
+def _break_at_seam(lon, lat):
+    """Insert nans where a curve jumps across the +-pi edge of the map (so no line is drawn across it)."""
+    jumps = np.where(np.abs(np.diff(lon)) > np.pi)[0]
+    return np.insert(lon, jumps + 1, np.nan), np.insert(lat, jumps + 1, np.nan)
+
+
+def plot_sky_map(M=1.0, a=0.9, v=0.6, theta=np.pi / 3, b_min=None, b_max=None,
+                 n_rings=15, n_psi=120, log_b=True, projection="mollweide",
+                 phi_n=0.0, full_rings=True, cmap="viridis", filename="SkyMap.png"):
+    """
+    Left : the impact plane, coloured in rings of equal b (black = captured).
+    Right: where those same particles end up on the celestial sphere, drawn on a flat map.
+           Every ring of the impact plane becomes one closed curve, same colour.
+
+    Map conventions
+    ---------------
+    latitude  = 90 deg - theta_f   (north pole = spin axis direction, +z)
+    longitude = phi_f              (increases to the right, centred on phi = 0)
+    star      = where an UNdeflected particle would end up (direction n)
+    circle    = where the particle comes in from (direction -n)
+    For a = 0 every ring maps to a perfect circle around the star.
+
+    projection : "mollweide" (equal area), "hammer", "aitoff", "lambert",
+                 or "equirectangular" (plain lon/lat rectangle, in degrees).
+    b_min, b_max : ring range.  By default b_max = 4x the largest capture threshold and
+                 b_min depends on full_rings:
+    full_rings : True  -> b_min = 1.05 x the LARGEST capture threshold (over psi_b), so every
+                          point of every ring scatters and the rings stay clean closed curves.
+                 False -> b_min = the SMALLEST capture threshold.  Because the capture region of
+                          a spinning hole is off-centre, the inner rings are then partly captured
+                          (gaps) and the surviving points are barely-escaping orbits that wind many
+                          times round the hole, so they land all over the sky (physical, but messy).
+    log_b : space the rings logarithmically in b (most of the interesting
+            structure is near the capture edge).
+    phi_n : azimuth of the incoming direction (just rotates the picture about the axis).
+    """
+    psis = np.linspace(0.0, 2.0 * np.pi, n_psi, endpoint=False)
+
+    if b_min is None or b_max is None:
+        crits = [critImpact3D(M, a, v, p, theta) for p in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
+        if b_min is None:
+            b_min = 1.05 * max(crits) if full_rings else min(crits)
+        if b_max is None:
+            b_max = 4.0 * max(crits)
+    b_values = np.geomspace(b_min, b_max, n_rings) if log_b else np.linspace(b_min, b_max, n_rings)
+
+    th_f, ph_f = SkyMapData(M, a, v, theta, b_values, psis, phi_n)
+    captured = np.isnan(th_f)
+
+    norm = mcolors.LogNorm(b_values[0], b_values[-1]) if log_b else mcolors.Normalize(b_values[0], b_values[-1])
+    cm = plt.get_cmap(cmap)
+
+    fig = plt.figure(figsize=(16, 6.5))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.7], wspace=0.12 if projection != "equirectangular" else 0.25)
+
+    # ---------------- left: impact plane in rings of equal b ----------------
+    axL = fig.add_subplot(gs[0], projection="polar")
+    ring_colour = np.tile(b_values[:, None], (1, n_psi))
+    axL.pcolormesh(psis, b_values, ring_colour, cmap=cm, norm=norm, shading="nearest")
+    axL.pcolormesh(psis, b_values, np.ma.masked_where(~captured, np.ones_like(th_f)),
+                   cmap=mcolors.ListedColormap(["black"]), shading="nearest")
+    axL.fill_between(np.linspace(0, 2 * np.pi, 200), 0, 0.97 * b_values[0], color="black")
+    axL.set_ylim(0, b_values[-1])
+    axL.set_title("Impact plane  (angle = $\\psi_b$ from $e_1$, radius = b)\nblack = captured", pad=18)
+
+    # ---------------- right: celestial sphere ----------------
+    geo = projection != "equirectangular"
+    axR = fig.add_subplot(gs[1], projection=projection if geo else None)
+    k = 1.0 if geo else 180.0 / np.pi            # radians for geographic axes, degrees otherwise
+    wrap = lambda x: (x + np.pi) % (2 * np.pi) - np.pi
+
+    lat = np.pi / 2 - th_f
+    lon = wrap(ph_f)
+    for i, b in enumerate(b_values):
+        lo = np.append(lon[i], lon[i, 0])        # close the ring
+        la = np.append(lat[i], lat[i, 0])
+        lo, la = _break_at_seam(lo, la)
+        axR.plot(lo * k, la * k, "-", color=cm(norm(b)), lw=1.4)
+        axR.plot(lon[i] * k, lat[i] * k, ".", color=cm(norm(b)), ms=3)
+
+    lat0, lon0 = np.pi / 2 - theta, wrap(phi_n)                  # undeflected exit direction n
+    axR.plot(lon0 * k, lat0 * k, "*", color="red", ms=15, mec="black", label="undeflected direction", zorder=5)
+    lon1 = wrap(phi_n + np.pi)                                   # where the particle came from (-n)
+    for lo in {lon1, -lon1} if abs(abs(lon1) - np.pi) < 1e-9 else {lon1}:
+        axR.plot(lo * k, -lat0 * k, "o", mfc="none", mec="red", ms=11, mew=2, label="incoming from", zorder=5)
+    axR.grid(True, alpha=0.4)
+    axR.tick_params(labelsize=8)
+    if geo:
+        axR.set_xticks(np.radians(np.arange(-120, 121, 60)))
+        axR.set_yticks(np.radians(np.arange(-60, 61, 30)))
+    if not geo:
+        axR.set_xlim(-180, 180)
+        axR.set_ylim(-90, 90)
+        axR.set_xlabel(r"$\phi_f$ (deg)")
+        axR.set_ylabel(r"$90^\circ-\theta_f$ (deg)")
+    h, l = axR.get_legend_handles_labels()
+    uniq = dict(zip(l, h))
+    axR.legend(uniq.values(), uniq.keys(), loc="lower center", bbox_to_anchor=(0.5, -0.12 if geo else -0.2), ncol=2, frameon=False)
+    axR.set_title("Final position on the celestial sphere", pad=18)
+
+    sm = cm_mod.ScalarMappable(norm=norm, cmap=cm)
+    fig.colorbar(sm, ax=[axL, axR], label="impact parameter b", shrink=0.7, pad=0.03)
+    fig.suptitle(f"M={M}, a={a}, v={v}, theta={theta:.3f}", y=0.98)
+    plt.savefig(filename, bbox_inches="tight")
+    plt.close()
+
+
 def critImpact3D(M, a, v, psi_b, theta, rtol=1e-8):
     """
     Capture threshold b_crit(v, psi_b, theta), by bisection on 'is the particle captured?'.
@@ -421,5 +543,7 @@ def impact_plane_map(M=1.0, a=0.9, v=0.6, theta=np.pi / 3, N=60, bmax=20.0,
 
 
 if __name__ == "__main__":
-    equatorial_heatmap(M=1.0, a=0.9, NumOfPoints=200)
-    impact_plane_map(M=1.0, a=0.9, v=0.6, theta=np.pi / 3, N=60)
+    #equatorial_heatmap(M=1.0, a=0.9, NumOfPoints=200)
+    #impact_plane_map(M=1.0, a=0.9, v=0.6, theta=np.pi / 3, N=60)
+    plot_sky_map(M=1.0, a=0.9, v=0.6, theta=np.pi/3,
+             n_rings=15, n_psi=120, projection="equirectangular")
