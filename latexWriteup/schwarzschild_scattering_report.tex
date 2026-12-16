@@ -138,6 +138,14 @@ Since the right-hand side depends only on $u$, the orbit is obtained by integrat
 $\phi=\int\dd u/\sqrt{P(u)}$ with a cubic under the root; this is an elliptic integral, which I evaluate in
 Sec.~\ref{sec:ic}. The planar orbit is therefore reduced to two variables $\phi$ and $u$. This can then be integrated to give our closed form solution.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{../HeatMap_log.png}
+\caption{Deflection angle modulo $2\pi$ as a function of $v_0$ and the distance from the critical line.
+The logarithmic $y$-axis is there to show the number of the winding orbits that accumulate as $b\to b_c^+$.}
+\label{fig:heatmap}
+\end{figure}
+
 %--------------------------------------------------------------------------
 \section{Initial conditions and the scattering criterion}\label{sec:ic}
 
@@ -208,18 +216,16 @@ $\chi_1=\sin^{-1}\sqrt{-u_1/(u_2-u_1)}\in(0,\pi/2)$. Subtracting the flat-space 
 \label{eq:deflection}
 \end{equation}
 where $F(\varphi,k)=\int_0^{\varphi}(1-k^2\sin^2\chi)^{-1/2}\dd\chi$ and $K(k)=F(\pi/2,k)$ are the incomplete
-and complete elliptic integrals of the first kind.
+and complete elliptic integrals of the first kind \cite{Byrd}.
 
 As $b\to b_c^+$ the roots $u_2,u_3$ merge, $k\to1$, and $K(k)$ diverges logarithmically, so $\delta\to\infty$:
 the particle orbits around the black hole many times before scattering. Figure~\ref{fig:heatmap} shows $\delta\bmod2\pi$ over the
 $(v_0,b)$ plane.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.55\textwidth]{../HeatMap_log.png}
-\caption{Deflection angle modulo $2\pi$ as a function of $v_0$ and the distance from the critical line.
-The logarithmic $y$-axis is there to show the number of the winding orbits that accumulate as $b\to b_c^+$.}
-\label{fig:heatmap}
+\begin{figure}
+  \includegraphics[width=0.45\textwidth]{../ScatteringCrossSection.png}
+  \caption{For diffrent $v_0$ we can see that the diffrential cross section plotted out. Observing the limts when the scattering angle is 0 and when the
+  scattering angle is $\pi$ that they diverge.}
 \end{figure}
 
 %--------------------------------------------------------------------------
@@ -236,6 +242,18 @@ where $\Theta\in[0,\pi]$ is the scattering angle. Therefore
 \label{eq:xsec}
 \end{equation}
 
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../SchwarzschildSkyMapManyB.png}
+    \caption{Scattering of massive particles in Schwarzschild spacetime.
+    The left panel shows the impact plane, with captured trajectories
+    indicated in black. The right panel shows the corresponding final
+    directions on the celestial sphere, with color indicating the impact
+    parameter $b$. The undeflected direction is marked by the red star,
+    while the incoming direction is indicated by the red circles.}
+    \label{fig:schwarzschild_sky_map}
+\end{figure*}
+
 \subsection{Evaluating the cross section}
 The scattering angle is related to the deflection angle \eqref{eq:deflection} by
 $\cos\Theta=\cos\delta$. Because $\delta$ is unbounded as $b\to b_c^+$, many values of $b$ lead to the same $\Theta$,
@@ -243,7 +261,7 @@ namely every solution of $\delta(b)=\pm\Theta+2\pi n$ with $\delta>0$, which is 
 The function $\delta(b)$ has no closed-form inverse, so I evaluate \eqref{eq:xsec} numerically:
 for each $v_0$ we root-find all $b_n$ with $\delta(b_n)=\pm\Theta+2\pi n$ and compute
 $\dd b/\dd\Theta=1/(\dd\Theta/\dd b)$ from the derivative of \eqref{eq:deflection}, either by implicit differentiation
-of the roots or by finite differences. \todo{choose and state which method; add plot of $\dd\sigma/\dd\Omega$ vs.\ $\Theta$ for a few $v_0$.}
+of the roots or by finite differences. The simplest method to implement was the method of finite differences.
 
 Two limits provide checks. At large $b$, $\delta\simeq2M(1+v_0^2)/(v_0^2b)$, which gives the Rutherford-like small-angle form
 \begin{equation}
@@ -251,12 +269,6 @@ Two limits provide checks. At large $b$, $\delta\simeq2M(1+v_0^2)/(v_0^2b)$, whi
 \end{equation}
 reducing to the familiar $16M^2/\Theta^4$ for $v_0\to1$. The $\Theta^{-4}$ divergence reflects the infinite range of the potential.
 At $\Theta=\pi$ the factor $1/\sin\Theta$ makes the classical cross section diverge (``glory'' scattering).
-
-\begin{figure}
-  \includegraphics[width=0.45\textwidth]{../ScatteringCrossSection.png}
-  \caption{For diffrent $v_0$ we can see that the diffrential cross section plotted out. Observing the limts when the scattering angle is 0 and when the
-  scattering angle is $\pi$ that they diverge.}
-\end{figure}
 
 \subsection{Map from the impact plane to the celestial sphere}
 Place the incoming direction along $+\hat z$ and label a particle by its transverse position

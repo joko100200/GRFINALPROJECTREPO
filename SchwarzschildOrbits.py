@@ -145,7 +145,6 @@ plt.savefig("HeatMap_log.png", dpi=300)
 plt.close()
 """
 
-
 from scipy.optimize import brentq
 
 
@@ -334,7 +333,6 @@ def PlotScatteringCrossSection():
 #PlotScatteringCrossSection()
 
 
-
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
@@ -365,7 +363,7 @@ def PlotSchwarzschildSkyMapManyB(
     # 1. Critical impact parameter and b values
     # --------------------------------------------------
 
-    bcrit = critImpact(v0)
+    bcrit = M * critImpact(v0)
 
     b_min = b_min_factor * bcrit
     b_max = b_max_factor * bcrit
@@ -410,26 +408,55 @@ def PlotSchwarzschildSkyMapManyB(
 
     B, PSI = np.meshgrid(b_values, psis, indexing="ij")
 
-    delta = np.empty_like(B)
+    delta = np.empty(len(b_values))
 
     for i, b in enumerate(b_values):
-        delta[i, :] = DeflectionAngle(M, 0.0, v0, b)
 
-    # Impact direction in the impact plane
+        # Calculate polynomial roots
+        coeff = CalcCoef(M, v0, b)
+        u = np.asarray(Roots(coeff))
+
+        # Check whether the roots are effectively real
+        if np.max(np.abs(u.imag)) > 1e-6 * np.max(np.abs(u)):
+            raise ValueError(
+                f"Complex roots encountered for b={b}"
+            )
+
+        # Convert to real numbers before evaluating elliptic integrals
+        u = u.real
+
+        # Calculate elliptic-integral parameters
+        mi = m(u)
+        thetai = theta1(u)
+
+        # Calculate deflection angle
+        delta[i] = DeflectionAngle(
+            M, u, K, F, mi, thetai
+        )
+
+    # Expand delta over all impact-plane angles
+    delta = delta[:, None] * np.ones_like(PSI)
+
+    # --------------------------------------------------
+    # 4. Project onto the rotated celestial map
+    # --------------------------------------------------
+    # Incoming direction and impact-parameter basis
+    n = np.array([np.sin(theta_map), 0.0, np.cos(theta_map)])
+
+    e1 = np.array([0.0, -1.0, 0.0])
+    e2 = np.array([-np.cos(theta_map), 0.0, np.sin(theta_map)])
+
+    # Impact-parameter directions for every azimuth
     b_hat = (
         np.cos(PSI)[..., None] * e1
         + np.sin(PSI)[..., None] * e2
     )
 
-    # Outgoing direction
+    # Convert deflection angles into outgoing direction vectors
     outgoing = (
         np.cos(delta)[..., None] * n
         - np.sin(delta)[..., None] * b_hat
     )
-
-    # --------------------------------------------------
-    # 4. Project onto the rotated celestial map
-    # --------------------------------------------------
 
     x = np.sum(outgoing * map_x, axis=-1)
     y = np.sum(outgoing * map_y, axis=-1)
@@ -442,11 +469,16 @@ def PlotSchwarzschildSkyMapManyB(
     # 5. Plot
     # --------------------------------------------------
 
-    fig = plt.figure(figsize=(16, 6.5))
+    fig = plt.figure(figsize=(13, 6),constrained_layout=True)
+    fig.set_constrained_layout_pads(
+        w_pad=0.02,
+        h_pad=0.02,
+        wspace=0.05,
+        hspace=0.05
+    )
     gs = fig.add_gridspec(
         1, 2,
-        width_ratios=[1.0, 1.7],
-        wspace=0.25
+        width_ratios=[1, 1],
     )
 
     # ---------------- LEFT: impact plane ----------------
@@ -480,6 +512,29 @@ def PlotSchwarzschildSkyMapManyB(
 
     axR = fig.add_subplot(gs[1])
 
+    # Connect points along each constant-b ring, avoiding longitude seam
+    for i in range(B.shape[0]):
+
+        lon_ring = lon[i, :]
+        lat_ring = lat[i, :]
+
+        # Find jumps across the +/-180 degree seam
+        jumps = np.where(np.abs(np.diff(lon_ring)) > 180)[0]
+
+        # Split the ring wherever a seam crossing occurs
+        lon_segments = np.split(lon_ring, jumps + 1)
+        lat_segments = np.split(lat_ring, jumps + 1)
+
+        # Plot each segment separately
+        for lon_seg, lat_seg in zip(lon_segments, lat_segments):
+            axR.plot(
+                lon_seg,
+                lat_seg,
+                color=cm(norm(B[i, 0])),
+                linewidth=1,
+                alpha=0.9
+            )
+
     # Scatter avoids artificial connecting lines at the longitude seam.
     sky = axR.scatter(
         lon.ravel(),
@@ -487,32 +542,15 @@ def PlotSchwarzschildSkyMapManyB(
         c=B.ravel(),
         cmap=cm,
         norm=norm,
-        s=2,
+        s=4,
         linewidths=0
     )
 
     # Undeflected direction: exactly the map origin
-    axR.plot(
-        0, 0,
-        marker="*",
-        color="red",
-        markersize=16,
-        markeredgecolor="black",
-        label="Undeflected direction",
-        zorder=5
-    )
+    axR.plot(0, 0, 'r*', markersize=16, markeredgecolor="black", label="Undeflected direction")
 
     # Incoming direction: antipode
-    axR.plot(
-        180, 0,
-        marker="o",
-        markerfacecolor="none",
-        markeredgecolor="red",
-        markersize=11,
-        markeredgewidth=2,
-        label="Incoming direction",
-        zorder=5
-    )
+    axR.plot([180, -180], [0, 0], 'ro', markersize=8, markeredgecolor="black", label="Incoming direction")
 
     axR.set_xlim(-180, 180)
     axR.set_ylim(-90, 90)
@@ -523,7 +561,7 @@ def PlotSchwarzschildSkyMapManyB(
     axR.set_xticks(np.arange(-180, 181, 45))
     axR.set_yticks(np.arange(-90, 91, 30))
     axR.grid(True, alpha=0.4)
-    axR.legend(loc="lower center", bbox_to_anchor=(0.5, -0.22))
+    axR.legend(loc="upper right", bbox_to_anchor=(0.5, -0.22))
 
     # Shared color scale
     cbar = fig.colorbar(
@@ -537,12 +575,12 @@ def PlotSchwarzschildSkyMapManyB(
     fig.suptitle(
         rf"Schwarzschild scattering: "
         rf"$M={M}$, $v_0={v0}$, "
-        rf"$b_{{crit}}={bcrit:.4f}$",
+        rf"$b_{{crit}}\approx{bcrit:.2f}$",
         fontsize=14
     )
 
-    plt.savefig(filename, dpi=250, bbox_inches="tight")
-    plt.show()
+
+    plt.savefig(filename, dpi=300, bbox_inches="tight")
 
 PlotSchwarzschildSkyMapManyB(
     M=1.0,
