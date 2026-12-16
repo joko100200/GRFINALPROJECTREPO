@@ -545,5 +545,5 @@ def impact_plane_map(M=1.0, a=0.9, v=0.6, theta=np.pi / 3, N=60, bmax=20.0,
 if __name__ == "__main__":
     #equatorial_heatmap(M=1.0, a=0.9, NumOfPoints=200)
     #impact_plane_map(M=1.0, a=0.9, v=0.6, theta=np.pi / 3, N=60)
-    plot_sky_map(M=1.0, a=0.9, v=0.6, theta=np.pi/3,
+    plot_sky_map(M=1.0, a=-0.9, v=0.6, theta=np.pi/3,
              n_rings=15, n_psi=120, projection="equirectangular")

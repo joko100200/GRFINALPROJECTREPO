@@ -1,0 +1,299 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in,columnsep=0.3in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\placeholderfig}[2]{%
+  \fbox{\parbox[c][1.6in][c]{0.9\columnwidth}{\centering\small\textcolor{gray}{#1\\[2pt]#2}}}}
+
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,
+        frame=single,numbers=left,numberstyle=\tiny,keywordstyle=\color{blue!60!black},
+        commentstyle=\color{gray}}
+
+\title{Scattering of Massive Particles by a Schwarzschild Black Hole:\\
+Deflection Angle, Differential Cross Section, and the Celestial Sphere Map}
+\author{Jonathan Sar-Shalom\\\small PHY565 -- Introduction to General Relativity}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the scattering of a massive test particle with asymptotic speed $v_0$ and impact
+parameter $b$ off a Schwarzschild black hole. Using the Killing vectors of the spacetime we
+reduce the geodesic problem to planar motion and obtain the deflection angle in closed form
+in terms of complete and incomplete elliptic integrals of the first kind. I rederive the
+critical impact parameter $b_c(v_0)$ separating scattering from capture, define the
+differential cross section, and finnally use it to build the map from the plane of impact parameters to
+the celestial sphere of outgoing directions.
+\end{abstract}
+
+%--------------------------------------------------------------------------
+\section{Introduction}
+Gravitational scattering by a non rotating black hole is the simplest setting in which strong-field effects,
+such as capture, orbiting and large-angle deflection, appear in an otherwise textbook geodesic
+problem. For a massless particle the deflection angle is well studied; here I wanted to look at the
+massive case with arbitrary asymptotic speed $0<v_0<1$, which interpolates between the
+Newtonian (Rutherford-like) limit and the null limit. I work in units $G=c=1$ and denote the
+black hole mass by $M$.
+
+The paper is organised as follows. Section~\ref{sec:sym} introduces the Schwarzschild metric
+and its Killing vectors (symmetries). Section~\ref{sec:geo} derives the conserved quantities and reduces the
+geodesic equation to a one dimensional problem. Section~\ref{sec:ic} fixes the initial
+conditions and the critical impact parameter. Section~\ref{sec:xsec} defines the differential
+cross section and the map to the celestial sphere.
+
+%--------------------------------------------------------------------------
+\section{Schwarzschild spacetime and its symmetries}\label{sec:sym}
+In coordinates $(t,r,\theta,\phi)$ the Schwarzschild metric is
+\begin{equation}
+\dd s^2=-f\,\dd t^2+f^{-1}\dd r^2+r^2\left(\dd\theta^2+\sin^2\theta\,\dd\phi^2\right),
+\label{eq:metric}
+\end{equation}
+with $f(r)=1-2M/r$. A vector field $\xi^\mu$ generates an isometry if and only if it satisfies
+Killing's equation,
+\begin{equation}
+\nabla_\mu\xi_\nu+\nabla_\nu\xi_\mu=
+\xi^\lambda\partial_\lambda g_{\mu\nu}+g_{\lambda\nu}\partial_\mu\xi^\lambda+g_{\mu\lambda}\partial_\nu\xi^\lambda=0 .
+\label{eq:killing}
+\end{equation}
+
+\paragraph{Time translation and axial rotation.}
+Since no component of \eqref{eq:metric} depends on $t$ or $\phi$, the vectors
+$\xi_{(t)}=\partial_t$ and $\xi_{(\phi)}=\partial_\phi$ have constant components and make the
+first term of \eqref{eq:killing} vanish; the remaining terms vanish because $\partial_\mu\xi^\lambda=0$.
+
+\paragraph{The remaining rotations.}
+Consider a field with only angular components, $\xi=\xi^\theta\partial_\theta+\xi^\phi\partial_\phi$. Equation \eqref{eq:killing} then reduces to the Killing equations of the unit two-sphere:
+\begin{align}
+(\theta\theta):&\quad \partial_\theta\xi^\theta=0,\\
+(\phi\phi):&\quad \partial_\phi\xi^\phi=-\cot\theta\,\xi^\theta,\\
+(\theta\phi):&\quad \partial_\phi\xi^\theta+\sin^2\theta\,\partial_\theta\xi^\phi=0 .
+\end{align}
+The first gives $\xi^\theta=h(\phi)$. The second then gives
+$\xi^\phi=-\cot\theta\,H(\phi)+g(\theta)$ with $H'=h$. Inserting both into the third equation yields
+$H''+H=-\sin^2\theta\,g'(\theta)$, so each side must equal a constant $-c$. Then $g=-c\cot\theta+d$,
+$H=A\cos\phi+B\sin\phi-c$, and the $c$-dependence cancels in $\xi^\phi$. The general solution is a
+three-parameter family, spanned by
+\begin{align}
+\xi_{(1)}&=-\sin\phi\,\partial_\theta-\cot\theta\cos\phi\,\partial_\phi,\\
+\xi_{(2)}&=\ \ \cos\phi\,\partial_\theta-\cot\theta\sin\phi\,\partial_\phi,\\
+\xi_{(3)}&=\partial_\phi .
+\end{align}
+Together with $\xi_{(t)}=\partial_t$ these are the four Killing vectors of Schwarzschild spacetime: one for
+stationarity and three generating $SO(3)$ rotations.\footnote{The two vectors $\xi_{(1)},\xi_{(2)}$ are
+rotations about the $x$ and $y$ axes.} These are the only four killing vectors in Schwarzschild spacetime \cite[Sec.~25.5, pp.~652--659]{MTW}.
+
+%--------------------------------------------------------------------------
+\section{Geodesics and conserved quantities}\label{sec:geo}
+
+\subsection{Conserved quantities from Killing vectors}
+Let $U^\mu$ be the four-velocity of a geodesic, $U^\mu\nabla_\mu U^\nu=0$, and $\xi$ a Killing vector. Then
+\begin{align}
+\frac{\dd}{\dd\tau}\left(U_\nu\xi^\nu\right)
+&=\xi_\nu U^\mu\nabla_\mu U^\nu+U^\mu U^\nu\nabla_\mu\xi_\nu\nonumber\\
+&=0+\tfrac12U^\mu U^\nu\left(\nabla_\mu\xi_\nu+\nabla_\nu\xi_\mu\right)=0,
+\end{align}
+where the first term vanishes by the geodesic equation and the second by the symmetry of $U^\mu U^\nu$ and
+Killing's equation. Hence $U_\mu\xi^\mu$ is conserved along every geodesic.
+
+\subsection{Reduction to planar motion}
+The three rotational Killing vectors give the three components of a conserved angular momentum,
+\begin{align}
+L_x&=U_\mu\xi_{(1)}^\mu=-U_\theta\sin\phi-U_\phi\cot\theta\cos\phi,\\
+L_y&=U_\mu\xi_{(2)}^\mu=\ \ U_\theta\cos\phi-U_\phi\cot\theta\sin\phi,\\
+L_z&=U_\mu\xi_{(3)}^\mu=U_\phi .
+\end{align}
+A direct computation gives $L_x\cos\phi+L_y\sin\phi=-L_z\cot\theta$, i.e.
+\begin{equation}
+\vec L\cdot\hat r=L_x\sin\theta\cos\phi+L_y\sin\theta\sin\phi+L_z\cos\theta=0 .
+\end{equation}
+Because $\vec L$ is constant, the particle's position always lies in the plane orthogonal to $\vec L$. Rotating
+coordinates so that $\vec L\parallel\hat z$ puts the orbit in the equatorial plane $\theta=\pi/2$ with
+$U^\theta=0$ for all time. (If $\vec L=0$ the motion is radial.) Three of the four Killing vectors have thus reduced
+the four-dimensional problem to motion in the $(t,r,\phi)$ subspace, and the fourth, $\partial_t$, will remove $t$.
+
+\subsection{Radial equation and closed form solution}
+In the equatorial plane the two remaining conserved quantities per unit rest mass are
+\begin{equation}
+E=-U_t=f\,\frac{\dd t}{\dd\tau},\qquad L=U_\phi=r^2\frac{\dd\phi}{\dd\tau}.
+\end{equation}
+Substituting into the normalisation $g_{\mu\nu}U^\mu U^\nu=-1$ gives
+\begin{align}
+\left(\frac{\dd r}{\dd\tau}\right)^2&=E^2-V_{\rm eff}(r), \\
+V_{\rm eff}=&\left(1-\frac{2M}{r}\right)\left(1+\frac{L^2}{r^2}\right).
+\label{eq:Veff}
+\end{align}
+Using $\dd\phi/\dd\tau=L/r^2$ and making the substitution $u=1/r$, the orbital equation becomes
+\begin{equation}
+\left(\frac{\dd u}{\dd\phi}\right)^2=P(u)\equiv 2Mu^3-u^2+\frac{2M}{L^2}u+\frac{E^2-1}{L^2}.
+\label{eq:cubic}
+\end{equation}
+Since the right-hand side depends only on $u$, the orbit is obtained by integration via,
+$\phi=\int\dd u/\sqrt{P(u)}$ with a cubic under the root; this is an elliptic integral, which I evaluate in
+Sec.~\ref{sec:ic}. The planar orbit is therefore reduced to two variables $\phi$ and $u$. This can then be integrated to give our closed form solution.
+
+%--------------------------------------------------------------------------
+\section{Initial conditions and the scattering criterion}\label{sec:ic}
+
+\subsection{Initial conditions at large $r$}
+A particle arrives from $r\to\infty$ with speed $v_0$ and impact parameter $b$. As $r\to\infty$, $f\to1$ and
+the spacetime is flat, so $\dd t/\dd\tau\to\gamma_0=(1-v_0^2)^{-1/2}$ and the momentum per unit mass is
+$\gamma_0 v_0$ along a straight line at perpendicular distance $b$ from the centre. Hence
+\begin{equation}
+E=\gamma_0,\qquad L=|\vec r\times\vec p|=\gamma_0v_0\,b .
+\end{equation}
+Since $E^2-1=\gamma_0^2v_0^2$, the constant in \eqref{eq:cubic} becomes $(E^2-1)/L^2=1/b^2$ and
+\begin{equation}
+P(u)=2Mu^3-u^2+\frac{2M}{\gamma_0^2v_0^2b^2}\,u+\frac1{b^2}.
+\label{eq:Pb}
+\end{equation}
+Note $P(0)=1/b^2$, i.e.\ $\dd u/\dd\phi=1/b$ at infinity, consistent with a straight incoming line $r\sin\phi=b$.
+
+\subsection{Critical impact parameter}
+The particle scatters if it has a turning point outside the horizon, and is captured otherwise.
+The boundary case is an unstable circular orbit, where $E^2=V_{\rm eff}(r_c)$ and
+$V_{\rm eff}'(r_c)=0$; in terms of the cubic \eqref{eq:cubic} this is a double root of $P$. The circular-orbit conditions give
+\begin{equation}
+L_c^2=\frac{Mr_c^2}{r_c-3M},\qquad E^2=\frac{(r_c-2M)^2}{r_c(r_c-3M)} .
+\end{equation}
+Eliminating $L_c$ and solving the resulting quadratic for $r_c$ (taking the outer, unstable root), with
+$E^2=1/(1-v_0^2)$ and $s\equiv\sqrt{1+8v_0^2}$, we find
+\begin{equation}
+r_c=\frac{2M\,(s+3)}{s+1}.
+\end{equation}
+Using $b_c^2=L_c^2/(\gamma_0^2v_0^2)=L_c^2(1-v_0^2)/v_0^2$ and $1-v_0^2=(3-s)(3+s)/8$,
+$v_0^2=(s^2-1)/8$, this simplifies to
+\begin{equation}
+\boxed{\,b_c(v_0)=\frac{2M\,(s+3)^{3/2}}{(s+1)\sqrt{s-1}}
+=\frac{M\,(s+3)^{3/2}}{\sqrt2\,v_0\sqrt{s+1}}\,}
+\label{eq:bc}
+\end{equation}
+The limits are $b_c\to3\sqrt3\,M$ as $v_0\to1$ (the photon capture radius) and $b_c\to4M/v_0$ as $v_0\to0$.
+For $b>b_c$ the cubic \eqref{eq:Pb} has three real roots and the particle scatters. For $b<b_c$ there is a single real
+root and the particle is captured, and $b=b_c$ gives an orbit that asymptotes to the unstable circular orbit, which
+is also never released to infinity and so counts as capture.
+
+\subsection{Roots and the deflection angle}
+For $b>b_c$ the three real roots are ordered
+\begin{equation}
+u_1<0<u_2<u_3,\qquad u_1+u_2+u_3=\frac1{2M},
+\end{equation}
+where $u_2=1/r_{\min}$ is the turning point and the sum rule follows from Vieta's formulas. Since the leading
+coefficient is positive, $P>0$ on $(u_1,u_2)$, so the physical region containing $u=0$ is $[0,u_2]$ and
+\begin{equation}
+P(u)=2M(u-u_1)(u_2-u)(u_3-u).
+\end{equation}
+The orbit is symmetric about the turning point, so the total swept angle is
+\begin{equation}
+\Delta\phi=2\int_0^{u_2}\frac{\dd u}{\sqrt{P(u)}}.
+\end{equation}
+The substitution $u=u_1+(u_2-u_1)\sin^2\chi$ gives
+$u-u_1=(u_2-u_1)\sin^2\chi$, $u_2-u=(u_2-u_1)\cos^2\chi$,
+$u_3-u=(u_3-u_1)(1-k^2\sin^2\chi)$ with $k^2=(u_2-u_1)/(u_3-u_1)$, and
+\begin{equation}
+\begin{split}        
+\frac{\dd u}{\sqrt{(u-u_1)(u_2-u)(u_3-u)}}=\\ \frac{2}{\sqrt{u_3-u_1}}\frac{\dd\chi}{\sqrt{1-k^2\sin^2\chi}} .
+\end{split}
+\end{equation}
+The limits are $\chi=\pi/2$ at $u=u_2$ and $\chi=\chi_1$ at $u=0$, with
+$\chi_1=\sin^{-1}\sqrt{-u_1/(u_2-u_1)}\in(0,\pi/2)$. Subtracting the flat-space value $\pi$, since a particle in flat space will travel 180 degrees in a straight line, gives the deflection angle
+\begin{equation}
+\boxed{\,\delta(b,v_0)=2\sqrt{\frac{2}{M(u_3-u_1)}}\Big[K(k)-F(\chi_1,k)\Big]-\pi\,}
+\label{eq:deflection}
+\end{equation}
+where $F(\varphi,k)=\int_0^{\varphi}(1-k^2\sin^2\chi)^{-1/2}\dd\chi$ and $K(k)=F(\pi/2,k)$ are the incomplete
+and complete elliptic integrals of the first kind.
+
+As $b\to b_c^+$ the roots $u_2,u_3$ merge, $k\to1$, and $K(k)$ diverges logarithmically, so $\delta\to\infty$:
+the particle orbits around the black hole many times before scattering. Figure~\ref{fig:heatmap} shows $\delta\bmod2\pi$ over the
+$(v_0,b)$ plane.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{../HeatMap_log.png}
+\caption{Deflection angle modulo $2\pi$ as a function of $v_0$ and the distance from the critical line.
+The logarithmic $y$-axis is there to show the number of the winding orbits that accumulate as $b\to b_c^+$.}
+\label{fig:heatmap}
+\end{figure}
+
+%--------------------------------------------------------------------------
+\section{Differential cross section and the celestial sphere}\label{sec:xsec}
+
+\subsection{Definition}
+Consider a uniform beam of particles of speed $v_0$ with flux $n$ per unit area, moving along $+\hat z$.
+The differential cross section is defined by $\dd\sigma=\dd N/n$, the number scattered per unit time into $\dd\Omega$ divided by the flux.
+By spherical symmetry, particles with impact parameter in $[b,b+\dd b]$ and azimuth in $[\alpha,\alpha+\dd\alpha]$
+occupy the area $b\,\dd b\,\dd\alpha$ of the impact plane and are sent into $\dd\Omega=\sin\Theta\,\dd\Theta\,\dd\Phi$,
+where $\Theta\in[0,\pi]$ is the scattering angle. Therefore
+\begin{equation}
+\frac{\dd\sigma}{\dd\Omega}=\sum_n\frac{b_n}{\sin\Theta}\left|\frac{\dd b}{\dd\Theta}\right|_{b=b_n(\Theta)} .
+\label{eq:xsec}
+\end{equation}
+
+\subsection{Evaluating the cross section}
+The scattering angle is related to the deflection angle \eqref{eq:deflection} by
+$\cos\Theta=\cos\delta$. Because $\delta$ is unbounded as $b\to b_c^+$, many values of $b$ lead to the same $\Theta$,
+namely every solution of $\delta(b)=\pm\Theta+2\pi n$ with $\delta>0$, which is why \eqref{eq:xsec} contains a sum over branches. 
+The function $\delta(b)$ has no closed-form inverse, so I evaluate \eqref{eq:xsec} numerically:
+for each $v_0$ we root-find all $b_n$ with $\delta(b_n)=\pm\Theta+2\pi n$ and compute
+$\dd b/\dd\Theta=1/(\dd\Theta/\dd b)$ from the derivative of \eqref{eq:deflection}, either by implicit differentiation
+of the roots or by finite differences. \todo{choose and state which method; add plot of $\dd\sigma/\dd\Omega$ vs.\ $\Theta$ for a few $v_0$.}
+
+Two limits provide checks. At large $b$, $\delta\simeq2M(1+v_0^2)/(v_0^2b)$, which gives the Rutherford-like small-angle form
+\begin{equation}
+\frac{\dd\sigma}{\dd\Omega}\xrightarrow{\Theta\to0}\left[\frac{2M(1+v_0^2)}{v_0^2}\right]^2\frac1{\Theta^4},
+\end{equation}
+reducing to the familiar $16M^2/\Theta^4$ for $v_0\to1$. The $\Theta^{-4}$ divergence reflects the infinite range of the potential.
+At $\Theta=\pi$ the factor $1/\sin\Theta$ makes the classical cross section diverge (``glory'' scattering).
+
+\begin{figure}
+  \includegraphics[width=0.45\textwidth]{../ScatteringCrossSection.png}
+  \caption{For diffrent $v_0$ we can see that the diffrential cross section plotted out. Observing the limts when the scattering angle is 0 and when the
+  scattering angle is $\pi$ that they diverge.}
+\end{figure}
+
+\subsection{Map from the impact plane to the celestial sphere}
+Place the incoming direction along $+\hat z$ and label a particle by its transverse position
+$\vec b=b(\cos\alpha,\sin\alpha,0)$ in the impact plane. The orbit lies in the plane spanned by $\hat z$ and
+$\hat b$, and the particle is deflected toward the centre by the angle $\delta(b,v_0)$, so the outgoing direction is
+\begin{equation}
+\hat n_{\rm out}=\cos\delta\,\hat z-\sin\delta\,\hat b(\alpha).
+\end{equation}
+In terms of celestial coordinates $(\Theta,\Phi)$ this is
+\begin{align}
+\cos\Theta&=\cos\delta(b,v_0),\\
+\Phi&=\begin{cases}\alpha+\pi,&\sin\delta>0,\\ \alpha,&\sin\delta<0,\end{cases}
+\end{align}
+which maps the impact plane $(b,\alpha)$, with $b>b_c$, onto the sphere. The azimuth is preserved up to a shift of $\pi$ by spherical
+symmetry, and the radial coordinate $b$ is mapped to the polar angle by the monotone function $\delta(b)$, folded onto
+$[0,\pi]$. The map is area-consistent with \eqref{eq:xsec}: the area element $b\,\dd b\,\dd\alpha$ maps to
+$(\dd\sigma/\dd\Omega)\,\sin\Theta\,\dd\Theta\,\dd\Phi$. Close to $b_c$, every polar angle on the sphere is covered
+infinitely often, giving a sequence of nested rings in the impact plane that maps onto the whole sphere. This is the
+massive-particle analogue of the photon-ring structure of the black hole shadow. The interior disk $b<b_c$ maps to no
+outgoing direction.
+
+
+%--------------------------------------------------------------------------
+\section{Conclusion}
+I derived the four Killing vectors of Schwarzschild spacetime, used them to reduce the geodesic problem
+to a single elliptic integral, and obtained the critical impact parameter \eqref{eq:bc} and the deflection angle
+\eqref{eq:deflection} in closed form. From these I constructed the differential cross section and the map from the
+impact plane to the celestial sphere, and confirmed the deflection angle. The next steps that would make this work more intresting
+would be to follow it up with extending this approach to Kerr spacetimes. That problem will be alot more complex and give much more
+intresting results, like the asymmetry in the scattering angle. There is also work to be done in calculating the shadow of the black hole
+if you were to shine a beam on it what shape would that shadow make.
+
+\begin{thebibliography}{9}
+\bibitem{MTW} C.~W.~Misner, K.~S.~Thorne, J.~A.~Wheeler, \emph{Gravitation} (W.~H.~Freeman, 1973).
+\bibitem{Carroll} S.~M.~Carroll, \emph{Spacetime and Geometry} (Addison-Wesley, 2004).
+\bibitem{Chandra} S.~Chandrasekhar, \emph{The Mathematical Theory of Black Holes} (Oxford University Press, 1983).
+\bibitem{Byrd} P.~F.~Byrd and M.~D.~Friedman, \emph{Handbook of Elliptic Integrals for Engineers and Scientists} (Springer, 1971).
+\end{thebibliography}
+
+\end{document}
